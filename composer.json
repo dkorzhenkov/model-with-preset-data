@@ -1,0 +1,28 @@
+{
+    "name": "dkorzhenkov/model-with-preset-data",
+    "type": "library",
+    "autoload": {
+        "psr-4": {
+            "DKorzhenkov\\ModelWithPresetData\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Dmitry Korzhenkov"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+        "php": "^7.2 || ^8.0",
+        "symfony/validator": ">=3.0.0 <8.0.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^8.5",
+        "codeception/verify": "^1.5"
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "DKorzhenkov\\ModelWithPresetData\\Tests\\": "tests/"
+        }
+    }
+}

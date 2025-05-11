@@ -1,0 +1,51 @@
+<?php
+
+namespace DKorzhenkov\ModelWithPresetData\Tests;
+
+use DKorzhenkov\ModelWithPresetData\Exception\InvalidDataException;
+use DKorzhenkov\ModelWithPresetData\Tests\Stub\SimpleModel;
+use Symfony\Component\Validator\Constraints as Assert;
+
+class SimpleTest extends \PHPUnit\Framework\TestCase
+{
+    public function testCreateSuccess()
+    {
+        $a = 111;
+        $m = new SimpleModel(['aIntNotNull' => $a]);
+        expect($m->getAIntNotNull())->equals($a);
+    }
+
+    public function testCreateFailWrongType()
+    {
+        $exception = null;
+        try {
+            new SimpleModel(['aIntNotNull' => 'string not INT']);
+        } catch (\Throwable $exception) {
+        }
+
+        expect('Throws InvalidDataException', $exception)
+            ->isInstanceOf(InvalidDataException::class);
+        /** @var InvalidDataException $exception */
+
+        $firstViolation = $exception->getViolationList()->get(0);
+        expect($firstViolation->getPropertyPath())->equals('[aIntNotNull]');
+        expect($firstViolation->getCode())->equals(Assert\Type::INVALID_TYPE_ERROR);
+    }
+
+    public function testCustomPath()
+    {
+        $customPath = '[message][author]';
+        $exception = null;
+        try {
+            new SimpleModel(['aIntNotNull' => 'string not INT'], $customPath);
+        } catch (\Throwable $exception) {
+        }
+
+        expect('Throws InvalidDataException', $exception)
+            ->isInstanceOf(InvalidDataException::class);
+        /** @var InvalidDataException $exception */
+
+        $firstViolation = $exception->getViolationList()->get(0);
+        expect($firstViolation->getPropertyPath())->equals($customPath . '[aIntNotNull]');
+    }
+}

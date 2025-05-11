@@ -1,0 +1,13 @@
+services:
+  php:
+    build:
+      context: .
+      dockerfile: ./.docker/Dockerfile
+    container_name: c-model-with-preset-data-php
+    environment:
+      PHP_IDE_CONFIG: "serverName=model-with-preset-data"
+    volumes:
+      - ./:/model-with-preset-data:rw
+      - ./.docker/xdebug.ini:/usr/local/etc/php/conf.d/xdebug.ini
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
