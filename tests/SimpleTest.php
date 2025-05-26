@@ -3,7 +3,9 @@
 namespace DKorzhenkov\ModelWithPresetData\Tests;
 
 use DKorzhenkov\ModelWithPresetData\Exception\InvalidDataException;
+use DKorzhenkov\ModelWithPresetData\Tests\Stub\OwnMetadataModel;
 use DKorzhenkov\ModelWithPresetData\Tests\Stub\SimpleModel;
+use DKorzhenkov\ModelWithPresetData\Type\Metadata;
 use Symfony\Component\Validator\Constraints as Assert;
 
 class SimpleTest extends \PHPUnit\Framework\TestCase
@@ -47,5 +49,19 @@ class SimpleTest extends \PHPUnit\Framework\TestCase
 
         $firstViolation = $exception->getViolationList()->get(0);
         expect($firstViolation->getPropertyPath())->equals($customPath . '[aIntNotNull]');
+    }
+
+    public function testFailMassAssignmentForMetadata()
+    {
+        $path = '[message][author]';
+        $clientMetadata = ['foo' => 'bar'];
+        $data = [
+            'metadata' => $clientMetadata
+        ];
+        $model = new OwnMetadataModel($data, $path);
+
+        expect($model->getMetadata())->equals($clientMetadata);
+        expect($model->getModelMetadata())->isInstanceOf(Metadata::class);
+        expect($model->getModelMetadata()->getPath())->equals($path);
     }
 }

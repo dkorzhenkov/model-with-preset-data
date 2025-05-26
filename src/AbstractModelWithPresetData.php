@@ -28,10 +28,15 @@ abstract class AbstractModelWithPresetData
         $this->metadata = new Metadata($path);
         $this->castAttributes($data);
 
-        $props = array_flip($this->getSettableProperties());
-        foreach ($this->validateData($data) as $propertyName => $propertyValue) {
+        $this->fillModel($this->validateData($data));
+    }
+
+    protected function fillModel(array $data)
+    {
+        $props = $this->getSettableProperties();
+        foreach ($data as $propertyName => $propertyValue) {
             if (array_key_exists($propertyName, $props)) {
-                $this->{$propertyName} = $propertyValue;
+                $props[$propertyName]->setValue($this, $propertyValue);
             } else {
                 throw new PropertyNotSettableException($propertyName);
             }
@@ -85,22 +90,23 @@ abstract class AbstractModelWithPresetData
     }
 
     /**
-     * @return string[] Properties names.
+     * @return \ReflectionProperty[] Properties names, index by name
      */
     final protected function getSettableProperties(): array
     {
         $reflect = new \ReflectionClass($this);
         $props = $reflect->getProperties(\ReflectionProperty::IS_PUBLIC | \ReflectionProperty::IS_PROTECTED);
-        $propsNames = [];
+        $result = [];
         foreach ($props as $prop) {
             if ($prop->isStatic()) {
                 continue;
             }
 
-            $propsNames[] = $prop->getName();
+            $result[$prop->getName()] = $prop;
+            $prop->setAccessible(true);
         }
 
-        return $propsNames;
+        return $result;
     }
 
     /**
