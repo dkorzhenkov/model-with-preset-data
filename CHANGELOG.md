@@ -1,6 +1,14 @@
 CHANGELOG
 ===================
 
+## 3.0.0-BETA1 (2025-05-25)
+
+* Make `ArrayToModelCast` to nullable by default
+* Rework fill model method
+* Make `AbstractModelWithPresetData::getSettableProperties()` return `\ReflectionProperty[]` instead of `string[]`
+* Remove `AbstractModelWithPresetData::getPath()`
+* Add `AbstractModelWithPresetData::getModelMetadata()`
+
 ## 2.2.0 (2025-05-11)
 ### Added
 * Casts
