@@ -7,24 +7,25 @@ use DKorzhenkov\ModelWithPresetData\Exception\InvalidCastType;
 use DKorzhenkov\ModelWithPresetData\Exception\InvalidDataException;
 use DKorzhenkov\ModelWithPresetData\Exception\ModelWithPresetDataExceptionInterface;
 use DKorzhenkov\ModelWithPresetData\Exception\PropertyNotSettableException;
+use DKorzhenkov\ModelWithPresetData\Type\Metadata;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
 
 abstract class AbstractModelWithPresetData
 {
-    /** @var string */
-    private $path;
+    /** @var Metadata */
+    private $metadata;
 
     /**
      * @param array $data
-     * @param string $path Model path of the context. Example: "[message][author]".
+     * @param string $path Model path of the context. Example: "[message][0][author]".
      * @throws InvalidDataException if [[data]] is invalid.
      * @throws ModelWithPresetDataExceptionInterface
      */
     public function __construct(array $data, string $path = '')
     {
-        $this->path = $path;
+        $this->metadata = new Metadata($path);
         $this->castAttributes($data);
 
         $props = array_flip($this->getSettableProperties());
@@ -37,9 +38,17 @@ abstract class AbstractModelWithPresetData
         }
     }
 
+    /**
+     * @deprecated {@see getModelMetadata()}
+     */
     public function getPath(): string
     {
-        return $this->path;
+        return $this->metadata->getPath();
+    }
+
+    public function getModelMetadata(): Metadata
+    {
+        return $this->metadata;
     }
 
     protected function getValidator(): ValidatorInterface
@@ -103,7 +112,7 @@ abstract class AbstractModelWithPresetData
     {
         $rules = $this->getRules($data);
         $violations =  $this->getValidator()->startContext($data)
-            ->atPath($this->path)
+            ->atPath($this->metadata->getPath())
             ->validate($data, $rules)
             ->getViolations();
 

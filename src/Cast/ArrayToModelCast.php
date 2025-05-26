@@ -10,6 +10,6 @@ class ArrayToModelCast extends AbstractMixedToModelCast
     {
         $normalizedValue = is_array($value) || ($value instanceof \ArrayAccess) ? $value : [];
 
-        return new $this->targetClassFqn((array) $normalizedValue, $model->getPath() . "[$key]");
+        return new $this->targetClassFqn((array) $normalizedValue, $model->getModelMetadata()->getPath() . "[$key]");
     }
 }
