@@ -43,14 +43,6 @@ abstract class AbstractModelWithPresetData
         }
     }
 
-    /**
-     * @deprecated {@see getModelMetadata()}
-     */
-    public function getPath(): string
-    {
-        return $this->metadata->getPath();
-    }
-
     public function getModelMetadata(): Metadata
     {
         return $this->metadata;
