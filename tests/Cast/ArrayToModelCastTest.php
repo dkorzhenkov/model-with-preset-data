@@ -13,7 +13,7 @@ class ArrayToModelCastTest extends \PHPUnit\Framework\TestCase
     public function testCastFromArray()
     {
         $exampleModel = SimpleModel::makeWithRandomInt('[foo][bar]');
-        $cast = new ArrayToModelCast(SimpleModel::class, false);
+        $cast = new ArrayToModelCast(SimpleModel::class);
         $result = $cast->get(SimpleModel::makeWithRandomInt('[foo]'), 'bar', $exampleModel->toArray());
         expect($result)->equals($exampleModel);
     }
@@ -32,23 +32,15 @@ class ArrayToModelCastTest extends \PHPUnit\Framework\TestCase
 
     public function testNullOnNullable()
     {
-        $cast = new ArrayToModelCast(SimpleModel::class, true);
+        $cast = new ArrayToModelCast(SimpleModel::class);
         $result = $cast->get(SimpleModel::makeWithRandomInt(), 'test', null);
         expect($result)->null();
-    }
-
-    public function testInvalidDataOnNotNullable()
-    {
-        $this->expectException(InvalidDataException::class);
-
-        $cast = new ArrayToModelCast(SimpleModel::class, false);
-        $cast->get(SimpleModel::makeWithRandomInt(), 'test', null);
     }
 
     public function testAlreadyModel()
     {
         $model = SimpleModel::makeWithRandomInt();
-        $cast = new ArrayToModelCast(SimpleModel::class, false);
+        $cast = new ArrayToModelCast(SimpleModel::class);
         $result = $cast->get(SimpleModel::makeWithRandomInt(), 'test', $model);
         expect($result)->equals($model);
     }
