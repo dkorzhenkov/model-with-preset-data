@@ -1,6 +1,10 @@
 CHANGELOG
 ===================
 
+## 3.0.0 (2025-05-28)
+
+No changes since 3.0.0-BETA1
+
 ## 3.0.0-BETA1 (2025-05-25)
 
 * Make `ArrayToModelCast` to nullable by default
