@@ -8,6 +8,7 @@ use DKorzhenkov\ModelWithPresetData\Exception\InvalidDataException;
 use DKorzhenkov\ModelWithPresetData\Exception\ModelWithPresetDataExceptionInterface;
 use DKorzhenkov\ModelWithPresetData\Exception\PropertyNotSettableException;
 use DKorzhenkov\ModelWithPresetData\Type\Metadata;
+use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Validation;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -22,6 +23,8 @@ abstract class AbstractModelWithPresetData
      * @param string $path Model path of the context. Example: "[message][0][author]".
      * @throws InvalidDataException if [[data]] is invalid.
      * @throws ModelWithPresetDataExceptionInterface
+     *
+     * Note: Only keys listed in getRules()->fields are assigned to model properties.
      */
     public function __construct(array $data, string $path = '')
     {
@@ -56,6 +59,17 @@ abstract class AbstractModelWithPresetData
     abstract protected function getRules(array $data): Assert\Collection;
 
     /**
+     * Extra constraints applied to the whole $data array
+     * in addition to the Collection returned by getRules().
+     *
+     * @return Constraint[]
+     */
+    protected function getExtraRules(array $data): array
+    {
+        return [];
+    }
+
+    /**
      * @return CastAttributeInterface[] Key as attribute name
      */
     protected function getCasts(): array
@@ -86,6 +100,12 @@ abstract class AbstractModelWithPresetData
      */
     final protected function getSettableProperties(): array
     {
+        static $cache = [];
+        $class = static::class;
+        if (isset($cache[$class])) {
+            return $cache[$class];
+        }
+
         $reflect = new \ReflectionClass($this);
         $props = $reflect->getProperties(\ReflectionProperty::IS_PUBLIC | \ReflectionProperty::IS_PROTECTED);
         $result = [];
@@ -94,11 +114,11 @@ abstract class AbstractModelWithPresetData
                 continue;
             }
 
-            $result[$prop->getName()] = $prop;
             $prop->setAccessible(true);
+            $result[$prop->getName()] = $prop;
         }
 
-        return $result;
+        return $cache[$class] = $result;
     }
 
     /**
@@ -111,13 +131,16 @@ abstract class AbstractModelWithPresetData
         $rules = $this->getRules($data);
         $violations =  $this->getValidator()->startContext($data)
             ->atPath($this->metadata->getPath())
-            ->validate($data, $rules)
+            ->validate($data, array_merge([$rules], $this->getExtraRules($data)))
             ->getViolations();
 
         if ($violations->count()) {
             throw new InvalidDataException(get_class($this), $violations);
         }
 
+        // Keep only keys declared in getRules()->fields. Extra keys allowed by
+        // allowExtraFields: true pass validation but are intentionally dropped
+        // here — they never reach fillModel() and never populate the model.
         return array_intersect_key($data, array_flip(array_keys($rules->fields)));
     }
 }

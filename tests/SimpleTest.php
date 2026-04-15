@@ -64,4 +64,14 @@ class SimpleTest extends \PHPUnit\Framework\TestCase
         expect($model->getModelMetadata())->isInstanceOf(Metadata::class);
         expect($model->getModelMetadata()->getPath())->equals($path);
     }
+
+    public function testToArrayDoesNotLeakInternalMetadata()
+    {
+        $model = new SimpleModel(['aIntNotNull' => 42], '[foo]');
+        $array = $model->toArray();
+
+        expect(array_key_exists('metadata', $array))->false();
+        expect(array_key_exists('path', $array))->false();
+        expect($array)->equals(['aIntNotNull' => 42]);
+    }
 }

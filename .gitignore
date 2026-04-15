@@ -1,3 +1,5 @@
 composer.lock
 vendor/
 .idea/
+Makefile.override
+docker-compose.override.yml

@@ -20,5 +20,7 @@ composer-update:
 test:
 	@$(PHP_CONTAINER) vendor/bin/phpunit tests
 
-sh:
-	@$(PHP_CONT) sh
+bash:
+	@$(PHP_CONTAINER) bash
+
+-include Makefile.override

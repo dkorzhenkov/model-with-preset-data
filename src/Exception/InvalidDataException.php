@@ -18,7 +18,7 @@ class InvalidDataException extends \Exception implements ModelWithPresetDataExce
 
         $errors = [];
         foreach ($violationList as $violation) {
-            $errors[$violation->getPropertyPath()] = "{$violation->getPropertyPath()}: {$violation->getMessage()}";
+            $errors[] = "{$violation->getPropertyPath()}: {$violation->getMessage()}";
         }
         $message = "$class data is invalid. Errors: " . PHP_EOL . implode(PHP_EOL, $errors);
         parent::__construct($message);
